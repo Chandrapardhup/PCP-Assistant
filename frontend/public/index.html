@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PCP Assistant</title>
+  <script src="/js/env.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    if (window.PCP_API && window.PCP_API.getToken()) {
+      window.location.replace("/chat.html");
+    } else {
+      window.location.replace("/login.html");
+    }
+  </script>
+</head>
+<body></body>
+</html>

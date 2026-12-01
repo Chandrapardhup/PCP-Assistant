@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PCP Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  font-family:'Inter',system-ui,sans-serif;
+  background:#0b1120;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(59,130,246,0.12), transparent),
+    radial-gradient(ellipse 60% 50% at 80% 70%, rgba(139,92,246,0.10), transparent);
+  color:#e2e8f0;overflow:hidden;
+}
+.auth-card{
+  width:100%;max-width:440px;margin:20px;
+  background:rgba(15,23,42,0.75);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px;padding:40px 36px;
+  box-shadow:0 25px 60px rgba(0,0,0,0.4);
+  animation:cardIn .5s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.logo{text-align:center;margin-bottom:28px}
+.logo h1{font-size:28px;font-weight:800;
+  background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.logo p{font-size:14px;color:#64748b;margin-top:4px}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,0.04);border-radius:12px;padding:4px;margin-bottom:28px}
+.tab{flex:1;padding:10px;text-align:center;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;transition:all .2s}
+.tab.active{background:rgba(59,130,246,0.15);color:#3b82f6}
+.tab:hover:not(.active){color:#94a3b8}
+.form{display:none;flex-direction:column;gap:16px}
+.form.active{display:flex}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:500;color:#94a3b8}
+.field input{
+  padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.04);color:#e2e8f0;font-size:14px;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.field input:focus{border-color:rgba(59,130,246,0.5);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+.field input::placeholder{color:#475569}
+.remember{display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8}
+.remember input[type=checkbox]{accent-color:#3b82f6;width:16px;height:16px}
+.submit-btn{
+  padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;color:white;
+  background:linear-gradient(135deg,#3b82f6,#6366f1);
+  box-shadow:0 4px 15px rgba(59,130,246,0.25);
+}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,0.35)}
+.submit-btn:active{transform:translateY(0)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.google-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.04);color:#e2e8f0;font-size:14px;font-weight:500;
+  cursor:pointer;transition:all .2s;
+}
+.google-btn:hover{background:rgba(255,255,255,0.07)}
+.divider{display:flex;align-items:center;gap:12px;color:#475569;font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08)}
+.msg-box{padding:10px 14px;border-radius:8px;font-size:13px;display:none;animation:fadeIn .3s ease}
+.msg-box.error{display:block;background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.2)}
+.msg-box.success{display:block;background:rgba(16,185,129,0.1);color:#6ee7b7;border:1px solid rgba(16,185,129,0.2)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.forgot{text-align:right}
+.forgot a{font-size:12px;color:#3b82f6;text-decoration:none}
+.forgot a:hover{text-decoration:underline}
+</style>
+<script src="/js/env.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+</head>
+<body>
+<div class="auth-card">
+  <div class="logo">
+    <h1>PCP Assistant</h1>
+    <p>Your intelligent AI companion</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="login">Sign In</div>
+    <div class="tab" data-tab="register">Create Account</div>
+  </div>
+
+  <div id="msgBox" class="msg-box"></div>
+
+  <!-- Login Form -->
+  <form class="form active" id="loginForm">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password"/>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <label class="remember"><input type="checkbox" id="rememberMe"/> Remember me</label>
+      <div class="forgot"><a href="#" onclick="alert('Contact admin to reset your password.')">Forgot?</a></div>
+    </div>
+    <button type="submit" class="submit-btn" id="loginBtn">Sign In</button>
+    <div class="divider">or</div>
+    <button type="button" class="google-btn" id="googleBtn" style="display:none">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#34A853" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 010-9.18l-7.98-6.19a24.03 24.03 0 000 21.56l7.98-6.19z"/><path fill="#EA4335" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+  </form>
+
+  <!-- Register Form -->
+  <form class="form" id="registerForm">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="regUsername" placeholder="Choose a username" required minlength="3" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="regPassword" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password"/>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <input type="password" id="regConfirm" placeholder="Repeat your password" required autocomplete="new-password"/>
+    </div>
+    <button type="submit" class="submit-btn" id="regBtn">Create Account</button>
+  </form>
+</div>
+
+<script>
+const tabs=document.querySelectorAll('.tab');
+const forms=document.querySelectorAll('.form');
+const msgBox=document.getElementById('msgBox');
+
+function showMsg(text,type){msgBox.textContent=text;msgBox.className='msg-box '+type;setTimeout(()=>msgBox.className='msg-box',5000)}
+
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  forms.forEach(f=>f.classList.remove('active'));
+  document.getElementById(t.dataset.tab==='login'?'loginForm':'registerForm').classList.add('active');
+  msgBox.className='msg-box';
+}));
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true;btn.textContent='Signing in...';
+  try{
+    const r=await PCP_API.apiFetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value,remember_me:document.getElementById('rememberMe').checked})});
+    const d=await r.json();
+    if(d.success){if(d.token)PCP_API.setToken(d.token);showMsg('Login successful!','success');setTimeout(()=>window.location.href='/chat.html',500)}
+    else showMsg(d.error||'Login failed','error');
+  }catch(err){showMsg('Network error','error')}
+  btn.disabled=false;btn.textContent='Sign In';
+});
+
+document.getElementById('registerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=document.getElementById('regPassword').value;
+  if(pw!==document.getElementById('regConfirm').value){showMsg('Passwords do not match','error');return}
+  const btn=document.getElementById('regBtn');
+  btn.disabled=true;btn.textContent='Creating account...';
+  try{
+    const r=await PCP_API.apiFetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('regUsername').value.trim(),email:document.getElementById('regEmail').value.trim(),password:pw})});
+    const d=await r.json();
+    if(d.success){if(d.token)PCP_API.setToken(d.token);showMsg('Account created!','success');setTimeout(()=>window.location.href='/chat.html',500)}
+    else showMsg(d.error||'Registration failed','error');
+  }catch(err){showMsg('Network error','error')}
+  btn.disabled=false;btn.textContent='Create Account';
+});
+
+document.getElementById('googleBtn').addEventListener('click',()=>{
+  const clientId='';
+  if(!clientId){showMsg('Google login not configured','error');return}
+  window.location.href='/auth/google?redirect=true';
+});
+</script>
+</body>
+</html>

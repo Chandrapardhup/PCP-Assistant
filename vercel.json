@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "frontend/public",
+  "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/chat", "destination": "/chat.html" }
+  ]
+}
